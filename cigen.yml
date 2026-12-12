@@ -1,0 +1,30 @@
+# Probe: cigen's in-job skip through its local composite actions, with a job whose runs-on is an
+# array read from a repository variable (RUNNER, set to ["ubuntu-latest"]).
+provider: github
+workflows:
+  ci:
+    github:
+      on:
+        push: { branches: [main] }
+        workflow_dispatch: {}
+      env:
+        # A trial build of cigen, not a release.
+        CIGEN_RELEASE_URL: https://github.com/cigen-dev/cigen-builds/releases/download
+    jobs:
+      arr:
+        image: ubuntu-latest
+        runner_platform: linux
+        github:
+          runs-on: ${{ fromJSON(vars.RUNNER) }}
+        inputs: ["arr/**"]
+        steps:
+          - run:
+              name: Read arr
+              command: cat arr/data.txt
+      plain:
+        image: ubuntu-latest
+        inputs: ["plain/**"]
+        steps:
+          - run:
+              name: Read plain
+              command: cat plain/data.txt
